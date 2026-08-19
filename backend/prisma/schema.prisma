@@ -1,0 +1,273 @@
+// ============================================================================
+// HEEVA Clinic — Prisma Schema (Database Documentation — Volume 4)
+// ----------------------------------------------------------------------------
+// DEV:  SQLite  (provider = "sqlite")  →  zero-setup local development
+// PROD: PostgreSQL (provider = "postgresql") → change provider + DATABASE_URL
+//       (Enums below are strings so the schema works on BOTH providers;
+//        allowed values are documented in docs/volume-04.)
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// ADMIN USER — dashboard login (Volumes 7 & 15: Users/Roles)
+// role: "ADMIN" (full access) | "EDITOR" (content only) | "VIEWER" (read only)
+// ────────────────────────────────────────────────────────────────────────────
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("ADMIN")
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("admin_users")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PATIENT — created automatically when an appointment is booked
+// (or manually from the admin dashboard)
+// ────────────────────────────────────────────────────────────────────────────
+model Patient {
+  id          String        @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String?
+  phone       String
+  dob         DateTime?
+  gender      String? // MALE | FEMALE | OTHER
+  bloodGroup  String? // A+ A- B+ B- AB+ AB- O+ O-
+  address     String?
+  city        String?
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  appointments Appointment[]
+
+  @@unique([email, phone])
+  @@index([phone])
+  @@map("patients")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// DOCTOR — currently Dr. Meet Naik; table supports future team growth
+// ────────────────────────────────────────────────────────────────────────────
+model Doctor {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  title         String // e.g. "MBBS | MD (Emergency Medicine) | IDCCM"
+  specialty     String
+  bio           String
+  education     String // JSON array of degrees
+  experience    Int      @default(0) // years
+  photoUrl      String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("doctors")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// SERVICE — the 8 clinical services offered by the clinic
+// features: JSON array of bullet points
+// ────────────────────────────────────────────────────────────────────────────
+model Service {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  shortDescription String
+  description    String
+  icon           String // lucide icon name (frontend renders it)
+  imageUrl       String?
+  features       String // JSON array of strings (what we treat / include)
+  isActive       Boolean       @default(true)
+  sortOrder      Int           @default(0)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  appointments   Appointment[]
+
+  @@index([isActive, sortOrder])
+  @@map("services")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// APPOINTMENT — core booking entity
+// status: PENDING → CONFIRMED → COMPLETED | CANCELLED | NO_SHOW
+// source: WEBSITE | PHONE | WALK_IN | WHATSAPP
+// ────────────────────────────────────────────────────────────────────────────
+model Appointment {
+  id            String    @id @default(cuid())
+  bookingRef    String    @unique // human-readable: HEEVA-XXXXXXXX
+  // Snapshot fields (kept even if patient record changes / is deleted)
+  patientName   String
+  patientPhone  String
+  patientEmail  String?
+  patientAge    Int?
+  patientGender String?
+  // Relations (nullable — snapshots make the booking self-contained)
+  patientId     String?
+  patient       Patient?  @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  serviceId     String?
+  service       Service?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceName   String? // snapshot of service name at booking time
+
+  date          String // "YYYY-MM-DD" (local clinic timezone)
+  time          String // "HH:MM"
+  type          String    @default("VISIT") // VISIT | VIDEO_CONSULT
+  reason        String?
+  status        String    @default("PENDING") // PENDING CONFIRMED COMPLETED CANCELLED NO_SHOW
+  notes         String? // patient notes
+  adminNotes    String? // internal staff notes
+  source        String    @default("WEBSITE")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status])
+  @@index([date])
+  @@index([patientId])
+  @@index([serviceId])
+  @@map("appointments")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// BLOG POST — health articles (SEO — Volume 10)
+// ────────────────────────────────────────────────────────────────────────────
+model BlogPost {
+  id             String    @id @default(cuid())
+  title          String
+  slug           String    @unique
+  excerpt        String
+  content        String // markdown
+  coverImage     String?
+  author         String    @default("Dr. Meet Naik")
+  tags           String // JSON array
+  published      Boolean   @default(false)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+  @@map("blog_posts")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// TESTIMONIAL — patient reviews (admin approves before showing)
+// ────────────────────────────────────────────────────────────────────────────
+model Testimonial {
+  id          String   @id @default(cuid())
+  patientName String
+  rating      Int      @default(5) // 1..5
+  content     String
+  service     String? // e.g. "Chronic Disease Management"
+  isApproved  Boolean  @default(false)
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isApproved, isFeatured])
+  @@map("testimonials")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// FAQ — public + admin-managed
+// ────────────────────────────────────────────────────────────────────────────
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String   @default("GENERAL")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@map("faqs")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// CONTACT MESSAGE — from the contact form (Volume 9: Contact Email)
+// ────────────────────────────────────────────────────────────────────────────
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  status    String   @default("NEW") // NEW | IN_PROGRESS | RESOLVED | CLOSED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isRead, status])
+  @@map("contact_messages")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// GALLERY ITEM — clinic photos (admin-managed)
+// ────────────────────────────────────────────────────────────────────────────
+model GalleryItem {
+  id        String   @id @default(cuid())
+  title     String
+  caption   String?
+  imageUrl  String
+  category  String   @default("CLINIC") // CLINIC | TEAM | EQUIPMENT | EVENTS
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("gallery_items")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// SETTING — key/value store: site info, timings, contact, SEO page metas,
+// email templates. value holds JSON.
+// ────────────────────────────────────────────────────────────────────────────
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  group     String   @default("SITE") // SITE | SEO | EMAIL_TEMPLATE
+  value     String // JSON
+  label     String?
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@map("settings")
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// ACTIVITY LOG — audit trail of admin actions (Volume 7: Activity Logs)
+// ────────────────────────────────────────────────────────────────────────────
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String // admin email or "SYSTEM"
+  action    String // CREATE | UPDATE | DELETE | LOGIN | STATUS_CHANGE ...
+  entity    String // e.g. "Appointment"
+  entityId  String?
+  details   String // JSON
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
