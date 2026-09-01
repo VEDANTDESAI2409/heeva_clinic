@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { existsSync, unlinkSync } from 'fs';
+import { join } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActivityLogService } from '../admin/activity-log.service';
 import { CreateGalleryDto, UpdateGalleryDto } from './gallery.dto';
@@ -33,7 +35,23 @@ export class GalleryService {
     const existing = await this.prisma.galleryItem.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Gallery item not found');
     await this.prisma.galleryItem.delete({ where: { id } });
+    this.deleteStoredFile(existing.imageUrl);
     await this.log.record(actor, 'DELETE', 'Gallery', id);
     return { message: 'Gallery item deleted' };
+  }
+
+  /** Delete the stored upload file when safe — never delete shared/seed images. */
+  private deleteStoredFile(imageUrl: string | null) {
+    if (!imageUrl || !imageUrl.startsWith('/uploads/gallery/')) return; // seed/static images untouched
+    const filename = imageUrl.split('/').pop();
+    if (!filename) return;
+    const filePath = join(process.cwd(), 'uploads', 'gallery', filename);
+    if (existsSync(filePath)) {
+      try {
+        unlinkSync(filePath);
+      } catch {
+        // storage cleanup failure must never break the delete
+      }
+    }
   }
 }

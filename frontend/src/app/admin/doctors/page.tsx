@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { useAdminApi, useFetch } from '@/lib/useAdmin';
 import { PageHeader, Modal, EmptyState, TableLoading, ErrorBox, FormField, StatusBadge } from '@/components/admin/AdminUI';
 
@@ -17,7 +17,7 @@ export default function DoctorsAdminPage() {
   const [msg, setMsg] = useState('');
 
   const fetchList = useCallback(() => call('/doctors/admin/all'), [call]);
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   function openNew() {
     setIsNew(true);
@@ -77,7 +77,7 @@ export default function DoctorsAdminPage() {
       />
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

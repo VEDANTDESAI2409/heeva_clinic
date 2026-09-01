@@ -28,7 +28,7 @@ export default function Logo({ dark = false, size = 'md' }: { dark?: boolean; si
         )}
       >
         <Image
-          src="/images/logo.png"
+          src="/images/logo.webp"
           alt="HEEVA Clinic logo"
           width={96}
           height={96}

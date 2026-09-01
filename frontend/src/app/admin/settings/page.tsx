@@ -23,7 +23,7 @@ export default function SettingsAdminPage() {
     return groups;
   }, [call]);
 
-  const { data: groups, loading, error, setError } = useFetch<any>(fetchList);
+  const { data: groups, loading, error, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   function renderValue(s: any) {
     const key = s.key;
@@ -73,7 +73,7 @@ export default function SettingsAdminPage() {
   }
 
   if (loading) return <TableLoading />;
-  if (error || !groups) return <ErrorBox message={error || 'Failed to load settings'} onRetry={() => setError('')} />;
+  if (error || !groups) return <ErrorBox message={error || 'Failed to load settings'} onRetry={refetch} />;
 
   const groupNames = Object.keys(groups);
 

@@ -70,7 +70,7 @@ export default async function Hero() {
         <div className="relative mx-auto w-full max-w-md lg:max-w-none">
           <div className="relative overflow-hidden rounded-3xl shadow-lift">
             <Image
-              src="/images/hero-consult.jpg"
+              src="/images/hero-consult.webp"
               alt="Doctor consultation at HEEVA Clinic"
               width={570}
               height={712}

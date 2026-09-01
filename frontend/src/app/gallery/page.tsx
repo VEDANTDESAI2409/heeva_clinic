@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Camera, MapPin } from 'lucide-react';
 import { Section, SectionHeading } from '@/components/ui/Section';
 import { apiServerPublic } from '@/lib/api-server';
+import { assetUrl } from '@/lib/api';
 import { GALLERY_FALLBACK } from '@/lib/constants';
 
 export const revalidate = 60;
@@ -47,7 +48,7 @@ export default async function GalleryPage() {
                 className="group relative break-inside-avoid overflow-hidden rounded-2xl shadow-card transition hover:shadow-lift"
               >
                 <Image
-                  src={g.imageUrl}
+                  src={assetUrl(g.imageUrl)}
                   alt={g.caption || g.title}
                   width={640}
                   height={i % 2 === 0 ? 480 : 560}

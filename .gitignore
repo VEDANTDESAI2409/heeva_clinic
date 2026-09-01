@@ -25,6 +25,9 @@ backend/build/
 .env*.local
 !.env.example
 
+# ── Uploaded images (runtime data, not source) ────────────────
+backend/uploads/
+
 # ── Database (dev) ────────────────────────────────────────────
 backend/prisma/*.db
 backend/prisma/*.db-journal

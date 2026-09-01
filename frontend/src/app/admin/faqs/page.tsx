@@ -14,7 +14,7 @@ export default function FaqsAdminPage() {
   const [msg, setMsg] = useState('');
 
   const fetchList = useCallback(() => call('/faqs/admin/all'), [call]);
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   function openNew() { setIsNew(true); setEditing({ ...EMPTY }); setMsg(''); }
   function openEdit(f: any) { setIsNew(false); setEditing({ ...f }); setMsg(''); }
@@ -62,7 +62,7 @@ export default function FaqsAdminPage() {
         action={<button className="btn-primary !px-5 !py-2.5 text-xs" onClick={openNew}><Plus className="h-4 w-4" /> Add FAQ</button>} />
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

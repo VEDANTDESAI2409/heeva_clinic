@@ -20,7 +20,7 @@ export default function TestimonialsAdminPage() {
     () => call(`/testimonials/admin/all?page=${page}&limit=12${approved ? `&approved=${approved}` : ''}`),
     [call, page, approved],
   );
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   function openNew() { setIsNew(true); setEditing({ ...EMPTY }); setMsg(''); }
   function openEdit(t: any) { setIsNew(false); setEditing({ ...t }); setMsg(''); }
@@ -72,7 +72,7 @@ export default function TestimonialsAdminPage() {
       </div>
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

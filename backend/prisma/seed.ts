@@ -32,7 +32,7 @@ async function main() {
   // ── Doctor ────────────────────────────────────────────────────────────────
   await prisma.doctor.upsert({
     where: { slug: 'dr-meet-naik' },
-    update: { photoUrl: '/images/doctor-temp.jpg' },
+    update: { photoUrl: '/images/doctor-temp.webp' },
     create: {
       name: 'Dr. Meet Naik',
       slug: 'dr-meet-naik',
@@ -45,7 +45,7 @@ async function main() {
         'IDCCM (Critical Care) — Venus Multispeciality Hospital, Surat',
       ]),
       experience: 8,
-      photoUrl: '/images/doctor-temp.jpg', // TEMP placeholder — replace with real photo via Admin → Doctors
+      photoUrl: '/images/doctor-temp.webp', // TEMP placeholder — replace with real photo via Admin → Doctors
     },
   });
   console.log('  ✓ Doctor: Dr. Meet Naik');
@@ -481,12 +481,12 @@ At HEEVA Clinic, we review your sugar diary, adjust medication only when needed,
   // ── Gallery (TEMP placeholder photos — replace with real clinic photos) ────
   await prisma.galleryItem.deleteMany();
   const galleryItems = [
-    { title: 'Clinic Reception', caption: 'Welcome to HEEVA Clinic — Vesu, Surat', imageUrl: '/images/gallery-1.jpg', category: 'CLINIC' },
-    { title: 'Consultation Room', caption: 'Where every consultation begins with listening', imageUrl: '/images/gallery-2.jpg', category: 'CLINIC' },
-    { title: 'Day Care Facility', caption: 'Comfortable short-stay care under supervision', imageUrl: '/images/gallery-3.jpg', category: 'EQUIPMENT' },
-    { title: 'Care in Every Detail', caption: 'Thoughtful, unhurried consultations', imageUrl: '/images/gallery-4.jpg', category: 'CLINIC' },
-    { title: 'Waiting Lounge', caption: 'A calm, welcoming space for patients and family', imageUrl: '/images/gallery-5.jpg', category: 'CLINIC' },
-    { title: 'Diagnostics Corner', caption: 'ECG, monitoring and investigations under one roof', imageUrl: '/images/gallery-6.jpg', category: 'EQUIPMENT' },
+    { title: 'Clinic Reception', caption: 'Welcome to HEEVA Clinic — Vesu, Surat', imageUrl: '/images/gallery-1.webp', category: 'CLINIC' },
+    { title: 'Consultation Room', caption: 'Where every consultation begins with listening', imageUrl: '/images/gallery-2.webp', category: 'CLINIC' },
+    { title: 'Day Care Facility', caption: 'Comfortable short-stay care under supervision', imageUrl: '/images/gallery-3.webp', category: 'EQUIPMENT' },
+    { title: 'Care in Every Detail', caption: 'Thoughtful, unhurried consultations', imageUrl: '/images/gallery-4.webp', category: 'CLINIC' },
+    { title: 'Waiting Lounge', caption: 'A calm, welcoming space for patients and family', imageUrl: '/images/gallery-5.webp', category: 'CLINIC' },
+    { title: 'Diagnostics Corner', caption: 'ECG, monitoring and investigations under one roof', imageUrl: '/images/gallery-6.webp', category: 'EQUIPMENT' },
   ];
   for (const [i, g] of galleryItems.entries()) {
     await prisma.galleryItem.create({ data: { ...g, sortOrder: i + 1 } });

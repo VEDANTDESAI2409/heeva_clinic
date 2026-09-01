@@ -1,16 +1,30 @@
 'use client';
-import { useCallback } from 'react';
 import { useAdminApi, useFetch } from '@/lib/useAdmin';
 import { PageHeader, StatCard, TableLoading, ErrorBox } from '@/components/admin/AdminUI';
 import { CalendarCheck, MessageSquare, TrendingUp, Users } from 'lucide-react';
 
 export default function AnalyticsPage() {
   const { call } = useAdminApi();
-  const { data: summary } = useFetch<any>(useCallback(() => call('/admin/dashboard/summary'), [call]));
-  const { data: perDay, loading } = useFetch<any>(useCallback(() => call('/admin/dashboard/appointments-per-day?days=30'), [call]));
-  const { data: months } = useFetch<any>(useCallback(() => call('/admin/dashboard/messages-per-month?months=6'), [call]));
-  const { data: byStatus } = useFetch<any>(useCallback(() => call('/admin/dashboard/appointments-by-status'), [call]));
-  const { data: popular } = useFetch<any>(useCallback(() => call('/admin/dashboard/popular-services'), [call]));
+  const { data: summary } = useFetch<any>(
+    () => call('/admin/dashboard/summary'),
+    [call],
+  );
+  const { data: perDay, loading } = useFetch<any>(
+    () => call('/admin/dashboard/appointments-per-day?days=30'),
+    [call],
+  );
+  const { data: months } = useFetch<any>(
+    () => call('/admin/dashboard/messages-per-month?months=6'),
+    [call],
+  );
+  const { data: byStatus } = useFetch<any>(
+    () => call('/admin/dashboard/appointments-by-status'),
+    [call],
+  );
+  const { data: popular } = useFetch<any>(
+    () => call('/admin/dashboard/popular-services'),
+    [call],
+  );
 
   if (loading) return <TableLoading />;
   if (!summary) return <ErrorBox message="Failed to load analytics" />;

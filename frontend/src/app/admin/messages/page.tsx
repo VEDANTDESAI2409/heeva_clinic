@@ -31,7 +31,7 @@ export default function MessagesAdminPage() {
     () => call(`/messages?page=${page}&limit=15${status ? `&status=${status}` : ''}`),
     [call, page, status],
   );
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   async function openMessage(m: any) {
     setView(m);
@@ -88,7 +88,7 @@ export default function MessagesAdminPage() {
       </FilterBar>
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

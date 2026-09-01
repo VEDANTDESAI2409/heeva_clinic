@@ -36,7 +36,7 @@ cd frontend && npm install && npm run dev
 
 **Admin dashboard (16 modules)** — Dashboard, Appointments, Patients, Services, Doctors, Gallery, Testimonials, Blogs, FAQs, Messages, **Excel Exports**, Settings, Analytics, Activity Logs, Users & Roles — with role-based access (ADMIN/EDITOR/VIEWER), full audit trail, and one-click **Excel (.xlsx) downloads** of every data type.
 
-**Backend** — JWT auth, DTO validation everywhere, appointment workflow (validation → DB → patient email → clinic email → status → logs), Resend email (console fallback in dev), **Google Sheets auto-sync** (see `docs/google-sheets-setup.md`), activity logging, analytics endpoints, Swagger.
+**Backend** — JWT auth, DTO validation everywhere, appointment workflow (validation → DB → patient email → clinic email → status → logs), Resend email (console fallback in dev), activity logging, analytics endpoints, Swagger.
 
 **Docs (15 volumes)** — BRD, SRS, UI/UX, Database (ER), Backend, Frontend, Admin, API, Email, SEO, Deployment, Testing, Roadmap, Developer Guide, Project Management.
 

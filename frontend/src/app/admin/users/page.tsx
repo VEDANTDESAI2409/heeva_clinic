@@ -17,7 +17,7 @@ export default function UsersPage() {
   const [msg, setMsg] = useState('');
 
   const fetchList = useCallback(() => call('/users'), [call]);
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   function openNew() {
     setIsNew(true);
@@ -74,7 +74,7 @@ export default function UsersPage() {
       />
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

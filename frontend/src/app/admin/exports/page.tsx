@@ -5,8 +5,8 @@
  * Each row downloads ALL records (no pagination limits).
  * ========================================================================== */
 import {
-  Activity, CalendarCheck, FileText, HelpCircle, Image as ImageIcon,
-  Mail, MessageSquare, Stethoscope, UserCog, Users,
+  Activity, CalendarCheck, FileText, HelpCircle,
+  Image as ImageIcon, Mail, MessageSquare, Stethoscope, UserCog, Users,
 } from 'lucide-react';
 import { useAdminApi } from '@/lib/useAdmin';
 import { PageHeader, Panel } from '@/components/admin/AdminUI';

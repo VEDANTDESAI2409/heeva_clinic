@@ -15,7 +15,8 @@ export class MessagesService {
   /** Public contact form → save + notify clinic (Volume 9: Contact Email) */
   async create(dto: CreateMessageDto) {
     const msg = await this.prisma.contactMessage.create({ data: dto });
-    await this.email.send({
+    // Non-blocking — the form response must not wait for SMTP
+    void this.email.send({
       to: process.env.CLINIC_EMAIL || 'hello@heevaclinic.in',
       subject: `📩 New Contact Message — ${dto.subject}`,
       html: `
@@ -33,7 +34,7 @@ export class MessagesService {
             </div>
           </div>
         </div>`,
-    });
+    }).catch((e) => console.error('[Email] contact notification failed (message saved):', e?.message || e));
     await this.log.record('SYSTEM', 'CREATE', 'Message', msg.id, { from: dto.email });
     return { message: 'Thank you! Your message has been sent. We will get back to you shortly.' };
   }

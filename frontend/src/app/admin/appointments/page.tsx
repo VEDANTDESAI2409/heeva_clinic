@@ -43,7 +43,7 @@ export default function AppointmentsAdminPage() {
     () => call(`/appointments?page=${page}&limit=15${status ? `&status=${status}` : ''}${q ? `&q=${q}` : ''}`),
     [call, page, status, q],
   );
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   async function removeAppointment(a: any) {
     if (!confirm(`Delete appointment ${a.bookingRef} (${a.patientName})? This cannot be undone.`)) return;
@@ -111,7 +111,7 @@ export default function AppointmentsAdminPage() {
       </FilterBar>
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

@@ -64,7 +64,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    api<any>('/auth/me', { token: getToken() }).then(setMe).catch(() => {});
+    // Skip the call when there's no token yet — avoids a pointless 401
+    const token = getToken();
+    if (!token) return;
+    api<any>('/auth/me', { token }).then(setMe).catch(() => {});
   }, []);
 
   function logout() {
@@ -77,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Brand */}
       <div className="flex items-center gap-2.5 px-5 py-5">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-card ring-1 ring-white/20">
-          <Image src="/images/logo.png" alt="HEEVA Clinic" width={40} height={40} className="h-full w-full object-contain" />
+          <Image src="/images/logo.webp" alt="HEEVA Clinic" width={40} height={40} className="h-full w-full object-contain" />
         </span>
         <div>
           <p className="font-display text-sm font-extrabold text-white">HEEVA Clinic</p>

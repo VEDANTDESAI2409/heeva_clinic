@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { CheckCircle2, Clock, Mail, MapPin, MessageSquare, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { apiPublic } from '@/lib/api';
 import { useSiteSettings } from '@/lib/use-site-settings';
 import { sendContactClinicEmail, sendContactUserEmail } from '@/lib/emailjs';

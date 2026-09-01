@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center text-white">
           <span className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-lift">
-            <Image src="/images/logo.png" alt="HEEVA Clinic" width={64} height={64} className="h-full w-full object-contain" />
+            <Image src="/images/logo.webp" alt="HEEVA Clinic" width={64} height={64} className="h-full w-full object-contain" />
           </span>
           <h1 className="mt-4 font-display text-2xl font-extrabold">HEEVA Clinic Admin</h1>
           <p className="mt-1 text-sm text-brand-200">Sign in to manage your clinic</p>

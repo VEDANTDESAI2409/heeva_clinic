@@ -34,7 +34,7 @@ export default function PatientsAdminPage() {
     () => call(`/patients?page=${page}&limit=15${q ? `&q=${q}` : ''}`),
     [call, page, q],
   );
-  const { data, loading, error, setData, setError } = useFetch<any>(fetchList);
+  const { data, loading, error, setData, setError, refetch } = useFetch<any>(fetchList, [fetchList]);
 
   function openNew() { setIsNew(true); setEditing({ ...EMPTY }); setMsg(''); }
   function openEdit(p: any) { setIsNew(false); setEditing({ ...p }); setMsg(''); }
@@ -100,7 +100,7 @@ export default function PatientsAdminPage() {
       </div>
 
       {loading && <TableLoading />}
-      {error && !loading && <ErrorBox message={error} onRetry={() => setError('')} />}
+      {error && !loading && <ErrorBox message={error} onRetry={refetch} />}
 
       {!loading && !error && (
         <>

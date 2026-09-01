@@ -1,15 +1,26 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe, Logger } from '@nestjs/common';
+import { join } from 'path';
+import { mkdirSync } from 'fs';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const logger = new Logger('Bootstrap');
 
-  // Security headers
-  app.use(helmet());
+  // ── Persistent upload storage ─────────────────────────────────────────
+  // Images uploaded via Admin → Gallery are stored here and served at
+  // /uploads/* (outside /api/v1 prefix). The DB stores the relative path.
+  const uploadsDir = join(process.cwd(), 'uploads', 'gallery');
+  mkdirSync(uploadsDir, { recursive: true });
+  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
+
+  // Security headers — CORP disabled because the frontend (different origin)
+  // must be able to load public /uploads/ images served by this API.
+  app.use(helmet({ crossOriginResourcePolicy: false }));
 
   // CORS — allow the Next.js frontend + admin
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';

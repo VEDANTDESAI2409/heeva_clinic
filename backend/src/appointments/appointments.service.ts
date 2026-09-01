@@ -2,7 +2,6 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 import { ActivityLogService } from '../admin/activity-log.service';
-import { SheetsService } from '../sheets/sheets.service';
 import { CreateAppointmentDto, ListAppointmentsQuery, UpdateAppointmentDto } from './appointments.dto';
 
 /** Human-readable email templates for the appointment flow (Volume 9) */
@@ -41,7 +40,6 @@ export class AppointmentsService {
     private prisma: PrismaService,
     private email: EmailService,
     private log: ActivityLogService,
-    private sheets: SheetsService,
   ) {}
 
   // ── Public: book an appointment ────────────────────────────────────────────
@@ -117,9 +115,11 @@ export class AppointmentsService {
       },
     });
 
-    // 6. Patient confirmation email
+    // 6. Patient confirmation email — NON-BLOCKING (fire-and-forget).
+    // The booking response must not wait for SMTP round-trips. Failures are
+    // caught inside send() and logged; the appointment is already saved.
     if (dto.patientEmail) {
-      await this.email.send({
+      void this.email.send({
         to: dto.patientEmail,
         subject: `Appointment Request Received — ${bookingRef}`,
         html: layout(
@@ -137,11 +137,11 @@ export class AppointmentsService {
           <p style="font-size:13px;color:#64748b;">In case of any change, please contact the clinic at +91 98765 43210. This is an automated message — please do not reply.</p>
           `,
         ),
-      });
+      }).catch((e) => console.error('[Email] patient email failed (booking saved):', e?.message || e));
     }
 
-    // 7. Admin notification email (clinic inbox)
-    await this.email.send({
+    // 7. Admin notification email (clinic inbox) — NON-BLOCKING
+    void this.email.send({
       to: process.env.CLINIC_EMAIL || 'hello@heevaclinic.in',
       subject: `🔔 New Appointment Request — ${dto.patientName}`,
       html: layout(
@@ -160,7 +160,7 @@ export class AppointmentsService {
         <p><a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/admin/appointments" style="background:#002966;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;">Open in Admin Dashboard →</a></p>
         `,
       ),
-    });
+    }).catch((e) => console.error('[Email] clinic notification failed (booking saved):', e?.message || e));
 
     // 8. Activity log
     await this.log.record('SYSTEM', 'CREATE', 'Appointment', appointment.id, {
@@ -169,8 +169,6 @@ export class AppointmentsService {
       source,
     });
 
-    // 9. Google Sheets — append row (never blocks/fails the booking)
-    void this.sheets.appendAppointment(appointment).catch(() => {});
 
     // 9. Return safe payload (never expose internal fields)
     return {
@@ -258,7 +256,7 @@ export class AppointmentsService {
         NO_SHOW: 'marked as no-show',
       };
       if (existing.patientEmail && dto.status === 'CONFIRMED') {
-        await this.email.send({
+        void this.email.send({
           to: existing.patientEmail,
           subject: `Your appointment is CONFIRMED — ${appointment.bookingRef}`,
           html: layout(
@@ -276,15 +274,8 @@ export class AppointmentsService {
             <p style="font-size:13px;color:#64748b;">Please arrive 10 minutes early. Carry any previous reports and a list of current medicines.</p>
             `,
           ),
-        });
+        }).catch((e) => console.error('[Email] confirmation email failed:', e?.message || e));
       }
-    }
-
-    // Google Sheets — keep status in sync (never blocks/fails the update)
-    if (dto.status) {
-      void this.sheets
-        .updateAppointmentStatus(appointment.bookingRef, dto.status, dto.adminNotes ?? appointment.adminNotes)
-        .catch(() => {});
     }
 
     await this.log.record(actor, 'UPDATE', 'Appointment', id, {

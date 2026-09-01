@@ -1,8 +1,8 @@
 'use client';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight, ArrowUpRight, CalendarCheck, Clock, FileSpreadsheet, FileText, Inbox, Mail, Users,
+  ArrowRight, CalendarCheck, Clock, FileSpreadsheet, FileText, Inbox, Mail, Users,
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useAdminApi, useFetch } from '@/lib/useAdmin';
@@ -21,21 +21,39 @@ const Donut = dynamic(() => import('@/components/admin/charts').then((m) => m.Do
 
 export default function DashboardPage() {
   const { call } = useAdminApi();
-  const { data: summary, loading, error, setError } = useFetch<any>(
-    useCallback(() => call('/admin/dashboard/summary'), [call]),
+  // refresh counter — bump it to re-fetch everything (Retry button)
+  const [refresh, setRefresh] = useState(0);
+
+  const { data: summary, loading, error } = useFetch<any>(
+    () => call('/admin/dashboard/summary'),
+    [call, refresh],
   );
+  // Secondary sections are independent — one failure never blocks the rest.
   const { data: byStatus } = useFetch<any>(
-    useCallback(() => call('/admin/dashboard/appointments-by-status'), [call]),
+    () => call('/admin/dashboard/appointments-by-status'),
+    [call, refresh],
   );
   const { data: perDay } = useFetch<any>(
-    useCallback(() => call('/admin/dashboard/appointments-per-day?days=14'), [call]),
+    () => call('/admin/dashboard/appointments-per-day?days=14'),
+    [call, refresh],
   );
   const { data: recent } = useFetch<any>(
-    useCallback(() => call('/appointments?limit=6'), [call]),
+    () => call('/appointments?limit=6'),
+    [call, refresh],
   );
 
   if (loading) return <TableLoading />;
-  if (error || !summary) return <ErrorBox message={error || 'Failed to load dashboard'} onRetry={() => setError('')} />;
+  if (error || !summary) {
+    return (
+      <ErrorBox
+        message={
+          error ||
+          'Failed to load dashboard data. Make sure the backend is running (cd backend && npm run start:dev) and refresh.'
+        }
+        onRetry={() => setRefresh((r) => r + 1)}
+      />
+    );
+  }
 
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 

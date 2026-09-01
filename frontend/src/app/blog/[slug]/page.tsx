@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CalendarDays, Share2, Stethoscope, User } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Stethoscope, User } from 'lucide-react';
 import { apiServerPublic } from '@/lib/api-server';
 import { BLOGS_FALLBACK } from '@/lib/constants';
 import { formatDate, renderProse } from '@/lib/utils';

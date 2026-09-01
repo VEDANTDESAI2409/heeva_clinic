@@ -16,7 +16,6 @@ import { MessagesModule } from './messages/messages.module';
 import { GalleryModule } from './gallery/gallery.module';
 import { SettingsModule } from './settings/settings.module';
 import { AdminModule } from './admin/admin.module';
-import { SheetsModule } from './sheets/sheets.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
@@ -39,7 +38,6 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
     GalleryModule,
     SettingsModule,
     AdminModule,
-    SheetsModule,
   ],
   providers: [
     // Auth is global: every route is protected UNLESS marked @Public()

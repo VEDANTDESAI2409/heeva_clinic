@@ -13,6 +13,39 @@ export const API_URL =
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
+/** API origin without the /api/v1 prefix — used to resolve /uploads/ paths. */
+export const API_ORIGIN = API_URL.replace(/\/api\/v1$/, '');
+
+/** Resolve a stored path/URL into something the browser can display. */
+export function assetUrl(path?: string | null): string {
+  if (!path) return '';
+  if (path.startsWith('/uploads/')) return `${API_ORIGIN}${path}`;
+  return path; // seed images (/images/...) are served by the frontend itself
+}
+
+/**
+ * Upload an image file to the backend (auth required). Returns the
+ * persistent URL (e.g. /uploads/gallery/xxx.jpg) to store in the DB.
+ */
+export async function uploadImage(
+  file: File,
+  token: string | null,
+): Promise<{ url: string }> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${API_URL}/gallery/upload`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = json?.message || `Upload failed (${res.status})`;
+    throw new Error(Array.isArray(msg) ? msg.join(', ') : msg);
+  }
+  return json?.data ?? json;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {

@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CalendarCheck, CheckCircle2, Clock, Info, Phone } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, Info, Phone } from 'lucide-react';
 import { apiPublic } from '@/lib/api';
 import { useSiteSettings } from '@/lib/use-site-settings';
 import { sendAppointmentClinicEmail, sendAppointmentPatientEmail, CLINIC_EMAIL, CLINIC_PHONE } from '@/lib/emailjs';

@@ -176,10 +176,10 @@ export const BLOGS_FALLBACK = [
 ];
 
 export const GALLERY_FALLBACK = [
-  { id: 'g1', title: 'Clinic Reception', caption: 'Welcome to HEEVA Clinic — Vesu, Surat', imageUrl: '/images/gallery-1.jpg', category: 'CLINIC' },
-  { id: 'g2', title: 'Consultation Room', caption: 'Where every consultation begins with listening', imageUrl: '/images/gallery-2.jpg', category: 'CLINIC' },
-  { id: 'g3', title: 'Day Care Facility', caption: 'Comfortable short-stay care under supervision', imageUrl: '/images/gallery-3.jpg', category: 'EQUIPMENT' },
-  { id: 'g4', title: 'Care in Every Detail', caption: 'Thoughtful, unhurried consultations', imageUrl: '/images/gallery-4.jpg', category: 'CLINIC' },
-  { id: 'g5', title: 'Waiting Lounge', caption: 'A calm, welcoming space for patients and family', imageUrl: '/images/gallery-5.jpg', category: 'CLINIC' },
-  { id: 'g6', title: 'Diagnostics Corner', caption: 'ECG, monitoring and investigations under one roof', imageUrl: '/images/gallery-6.jpg', category: 'EQUIPMENT' },
+  { id: 'g1', title: 'Clinic Reception', caption: 'Welcome to HEEVA Clinic — Vesu, Surat', imageUrl: '/images/gallery-1.webp', category: 'CLINIC' },
+  { id: 'g2', title: 'Consultation Room', caption: 'Where every consultation begins with listening', imageUrl: '/images/gallery-2.webp', category: 'CLINIC' },
+  { id: 'g3', title: 'Day Care Facility', caption: 'Comfortable short-stay care under supervision', imageUrl: '/images/gallery-3.webp', category: 'EQUIPMENT' },
+  { id: 'g4', title: 'Care in Every Detail', caption: 'Thoughtful, unhurried consultations', imageUrl: '/images/gallery-4.webp', category: 'CLINIC' },
+  { id: 'g5', title: 'Waiting Lounge', caption: 'A calm, welcoming space for patients and family', imageUrl: '/images/gallery-5.webp', category: 'CLINIC' },
+  { id: 'g6', title: 'Diagnostics Corner', caption: 'ECG, monitoring and investigations under one roof', imageUrl: '/images/gallery-6.webp', category: 'EQUIPMENT' },
 ];

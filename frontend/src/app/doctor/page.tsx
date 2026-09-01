@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Award, CalendarCheck, GraduationCap, HeartPulse, Hospital, Phone, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, GraduationCap, HeartPulse, Hospital, Phone } from 'lucide-react';
 import { Section, SectionHeading } from '@/components/ui/Section';
 import { apiServerPublic } from '@/lib/api-server';
 import { DOCTOR } from '@/lib/constants';
@@ -44,7 +44,7 @@ export default async function DoctorPage() {
           <div className="mx-auto w-full max-w-sm lg:mx-0">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 shadow-lift">
               {doctor.photoUrl ? (
-                <Image src={doctor.photoUrl} alt={doctor.name} fill sizes="(max-width: 640px) 100vw, 380px" priority fetchPriority="high" className="object-cover" />
+                <Image src={doctor.photoUrl.replace('.jpg', '.webp')} alt={doctor.name} fill sizes="(max-width: 640px) 100vw, 380px" priority fetchPriority="high" className="object-cover" />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center p-8 text-center text-white">
                   <span className="flex h-32 w-32 items-center justify-center rounded-full bg-white/10 font-display text-5xl font-extrabold ring-4 ring-white/20">
